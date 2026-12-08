@@ -16,3 +16,11 @@ FocusX is a native Android application built with **Kotlin**, **Jetpack Compose*
 2. Open the `FocusX` folder in **Android Studio Ladybug (or newer)** with JDK 17.
 3. Let Gradle sync download dependencies (Kotlin 2.0.21, Compose BOM, Room 2.6.1, DataStore 1.1.1).
 4. Run on an Android 8.0+ (API 26+) device or emulator.
+
+## Building with GitHub Actions
+Every push to `main`/`master`, pull request, or manual run builds a debug APK automatically.
+
+1. Open the **Actions** tab of the repository.
+2. Select the **Build APK** workflow (or push a commit).
+3. Open the latest run and download the `FocusX-debug-apk-<run-number>` artifact.
+4. Unzip it and install `app-debug.apk` on your device.
