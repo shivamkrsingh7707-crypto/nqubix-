@@ -11,9 +11,6 @@ import com.focusx.app.data.local.dao.SubjectDao
 import com.focusx.app.data.local.entity.ReminderEntity
 import com.focusx.app.data.local.entity.StudySessionEntity
 import com.focusx.app.data.local.entity.SubjectEntity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 @Database(
     entities = [
@@ -40,7 +37,7 @@ abstract class FocusXDatabase : RoomDatabase() {
                     FocusXDatabase::class.java,
                     "focusx_database"
                 )
-                    .addCallback(SeedDatabaseCallback(context.applicationContext))
+                    .addCallback(SeedDatabaseCallback())
                     .build()
                 INSTANCE = instance
                 instance
@@ -48,40 +45,17 @@ abstract class FocusXDatabase : RoomDatabase() {
         }
     }
 
-    private class SeedDatabaseCallback(
-        private val context: Context
-    ) : Callback() {
+    private class SeedDatabaseCallback : Callback() {
         override fun onCreate(db: SupportSQLiteDatabase) {
             super.onCreate(db)
-            CoroutineScope(Dispatchers.IO).launch {
-                val database = getInstance(context)
-                if (database.subjectDao().getSubjectCount() == 0) {
-                    database.subjectDao().insertAll(
-                        listOf(
-                            SubjectEntity(
-                                name = "Mathematics",
-                                colorHex = 0xFF4ADE80,
-                                weeklyTargetMinutes = 300
-                            ),
-                            SubjectEntity(
-                                name = "Computer Science",
-                                colorHex = 0xFF22D3EE,
-                                weeklyTargetMinutes = 360
-                            ),
-                            SubjectEntity(
-                                name = "Physics",
-                                colorHex = 0xFFFACC15,
-                                weeklyTargetMinutes = 240
-                            ),
-                            SubjectEntity(
-                                name = "Literature",
-                                colorHex = 0xFFFB7185,
-                                weeklyTargetMinutes = 180
-                            )
-                        )
-                    )
-                }
-            }
+            val now = System.currentTimeMillis()
+            db.execSQL(
+                "INSERT INTO subjects (name, colorHex, weeklyTargetMinutes, createdAt) VALUES " +
+                    "('Mathematics', ${0xFF4ADE80L}, 300, $now)," +
+                    "('Computer Science', ${0xFF22D3EEL}, 360, ${now + 1})," +
+                    "('Physics', ${0xFFFACC15L}, 240, ${now + 2})," +
+                    "('Literature', ${0xFFFB7185L}, 180, ${now + 3})"
+            )
         }
     }
 }

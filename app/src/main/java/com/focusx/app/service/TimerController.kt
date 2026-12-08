@@ -53,7 +53,7 @@ class TimerController(
         }
 
         scope.launch {
-            restoreState()
+            runCatching { restoreState() }
         }
     }
 

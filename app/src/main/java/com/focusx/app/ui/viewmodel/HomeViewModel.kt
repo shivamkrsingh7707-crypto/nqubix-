@@ -28,21 +28,17 @@ class HomeViewModel(
 ) : ViewModel() {
 
     val uiState: StateFlow<HomeUiState> = combine(
-        timerController.timerState,
-        repository.allSubjects,
-        repository.userPreferences,
-        repository.observeTodayFocusSeconds(),
-        repository.observeTodayFocusCount(),
-        repository.observeCurrentStreak()
-    ) { values ->
-        val timer = values[0] as TimerState
-        @Suppress("UNCHECKED_CAST")
-        val subjects = values[1] as List<SubjectEntity>
-        val prefs = values[2] as UserPreferences
-        val todaySecs = values[3] as Int
-        val todayCount = values[4] as Int
-        val streak = values[5] as Int
-
+        combine(
+            timerController.timerState,
+            repository.allSubjects,
+            repository.userPreferences
+        ) { timer, subjects, prefs -> Triple(timer, subjects, prefs) },
+        combine(
+            repository.observeTodayFocusSeconds(),
+            repository.observeTodayFocusCount(),
+            repository.observeCurrentStreak()
+        ) { secs, count, streak -> Triple(secs, count, streak) }
+    ) { (timer, subjects, prefs), (todaySecs, todayCount, streak) ->
         HomeUiState(
             timerState = timer,
             subjects = subjects,

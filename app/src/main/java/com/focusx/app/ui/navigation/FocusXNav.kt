@@ -20,6 +20,7 @@ sealed class FocusXRoute(
     data object Settings : FocusXRoute("settings", "Settings", Icons.Rounded.Settings)
 
     companion object {
-        val bottomTabs = listOf(Home, Subjects, Statistics, History, Settings)
+        val bottomTabs: List<FocusXRoute>
+            get() = listOf(Home, Subjects, Statistics, History, Settings)
     }
 }

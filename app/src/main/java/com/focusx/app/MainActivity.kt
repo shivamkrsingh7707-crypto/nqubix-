@@ -70,7 +70,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        requestNotificationPermissionIfNeeded()
 
         val app = application as FocusXApplication
         val factory = FocusXViewModelFactory(app)
@@ -83,6 +82,8 @@ class MainActivity : ComponentActivity() {
                 FocusXAppShell(factory = factory, settingsVm = settingsVm)
             }
         }
+        requestNotificationPermissionIfNeeded()
+
     }
 
     private fun requestNotificationPermissionIfNeeded() {
