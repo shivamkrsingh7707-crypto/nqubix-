@@ -3,6 +3,10 @@ package com.focusx.app.data.repository
 import com.focusx.app.data.local.FocusXDatabase
 import com.focusx.app.data.local.entity.ReminderEntity
 import com.focusx.app.data.local.entity.StudySessionEntity
+import com.focusx.app.data.local.entity.ChapterEntity
+import com.focusx.app.data.local.entity.DoubtMessageEntity
+import com.focusx.app.data.local.entity.ExamEntity
+import com.focusx.app.data.local.entity.NoteEntity
 import com.focusx.app.data.local.entity.SubjectEntity
 import com.focusx.app.data.model.ThemeMode
 import com.focusx.app.data.model.TimerState
@@ -19,11 +23,19 @@ class FocusXRepository(
     private val subjectDao = database.subjectDao()
     private val sessionDao = database.studySessionDao()
     private val reminderDao = database.reminderDao()
+    private val chapterDao = database.chapterDao()
+    private val examDao = database.examDao()
+    private val noteDao = database.noteDao()
+    private val doubtDao = database.doubtMessageDao()
 
     val allSubjects: Flow<List<SubjectEntity>> = subjectDao.observeAllSubjects()
     val allSessions: Flow<List<StudySessionEntity>> = sessionDao.observeAllSessions()
     val focusSessions: Flow<List<StudySessionEntity>> = sessionDao.observeFocusSessions()
     val allReminders: Flow<List<ReminderEntity>> = reminderDao.observeAllReminders()
+    val allChapters: Flow<List<ChapterEntity>> = chapterDao.observeAllChapters()
+    val allExams: Flow<List<ExamEntity>> = examDao.observeAllExams()
+    val allNotes: Flow<List<NoteEntity>> = noteDao.observeAllNotes()
+    val allDoubtMessages: Flow<List<DoubtMessageEntity>> = doubtDao.observeAllMessages()
     val userPreferences: Flow<UserPreferences> = preferences.userPreferencesFlow
 
     fun observeTodayFocusSeconds(): Flow<Int> =
@@ -110,4 +122,24 @@ class FocusXRepository(
     suspend fun updateSoundEnabled(enabled: Boolean) = preferences.updateSoundEnabled(enabled)
     suspend fun updateVibrationEnabled(enabled: Boolean) = preferences.updateVibrationEnabled(enabled)
     suspend fun updateThemeMode(mode: ThemeMode) = preferences.updateThemeMode(mode)
+
+    // Chapters
+    suspend fun insertChapter(chapter: ChapterEntity) = chapterDao.insertChapter(chapter)
+    suspend fun updateChapter(chapter: ChapterEntity) = chapterDao.updateChapter(chapter)
+    suspend fun deleteChapter(chapter: ChapterEntity) = chapterDao.deleteChapter(chapter)
+
+    // Exams
+    suspend fun insertExam(exam: ExamEntity) = examDao.insertExam(exam)
+    suspend fun updateExam(exam: ExamEntity) = examDao.updateExam(exam)
+    suspend fun deleteExam(exam: ExamEntity) = examDao.deleteExam(exam)
+
+    // Notes
+    suspend fun insertNote(note: NoteEntity) = noteDao.insertNote(note)
+    suspend fun updateNote(note: NoteEntity) = noteDao.updateNote(note)
+    suspend fun deleteNote(note: NoteEntity) = noteDao.deleteNote(note)
+
+    // Doubt Chat
+    suspend fun insertDoubtMessage(msg: DoubtMessageEntity) = doubtDao.insertMessage(msg)
+    suspend fun updateDoubtMessage(msg: DoubtMessageEntity) = doubtDao.updateMessage(msg)
+    suspend fun deleteDoubtMessage(msg: DoubtMessageEntity) = doubtDao.deleteMessage(msg)
 }

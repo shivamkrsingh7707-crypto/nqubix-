@@ -20,6 +20,8 @@ class FocusXViewModelFactory(
                 HistoryViewModel(app.repository) as T
             modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
                 SettingsViewModel(app, app.repository) as T
+            modelClass.isAssignableFrom(StudyHubViewModel::class.java) ->
+                StudyHubViewModel(app.repository) as T
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

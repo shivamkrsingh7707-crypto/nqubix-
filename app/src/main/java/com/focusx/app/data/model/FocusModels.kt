@@ -78,3 +78,17 @@ data class SubjectDistributionItem(
     val totalMinutes: Int,
     val percentage: Float
 )
+
+
+enum class ChapterStage(val label: String, val weight: Float) {
+    READ("Read", 0.2f),
+    NOTE("Note", 0.4f),
+    PRACTICE("Practice", 0.65f),
+    REVISE("Revise", 0.85f),
+    DONE("Done", 1.0f);
+
+    fun next(): ChapterStage {
+        val entries = ChapterStage.entries
+        return entries[(ordinal + 1) % entries.size]
+    }
+}

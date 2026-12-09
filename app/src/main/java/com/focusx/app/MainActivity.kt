@@ -51,6 +51,7 @@ import com.focusx.app.ui.screens.HistoryScreen
 import com.focusx.app.ui.screens.HomeScreen
 import com.focusx.app.ui.screens.SettingsScreen
 import com.focusx.app.ui.screens.StatisticsScreen
+import com.focusx.app.ui.screens.StudyHubScreen
 import com.focusx.app.ui.screens.SubjectsScreen
 import com.focusx.app.ui.theme.FocusXTheme
 import com.focusx.app.ui.theme.FocusXThemeColors
@@ -59,6 +60,7 @@ import com.focusx.app.ui.viewmodel.HistoryViewModel
 import com.focusx.app.ui.viewmodel.HomeViewModel
 import com.focusx.app.ui.viewmodel.SettingsViewModel
 import com.focusx.app.ui.viewmodel.StatisticsViewModel
+import com.focusx.app.ui.viewmodel.StudyHubViewModel
 import com.focusx.app.ui.viewmodel.SubjectsViewModel
 
 class MainActivity : ComponentActivity() {
@@ -164,6 +166,24 @@ private fun FocusXAppShell(
                             onCreateSubject = subjectsVm::createSubject,
                             onUpdateSubject = subjectsVm::updateSubject,
                             onDeleteSubject = subjectsVm::deleteSubject
+                        )
+                    }
+                    composable(FocusXRoute.Hub.route) {
+                        val hubVm: StudyHubViewModel = viewModel(factory = factory)
+                        val state by hubVm.uiState.collectAsStateWithLifecycle()
+                        StudyHubScreen(
+                            state = state,
+                            onAddChapter = hubVm::addChapter,
+                            onAdvanceChapterStage = hubVm::advanceChapterStage,
+                            onDeleteChapter = hubVm::deleteChapter,
+                            onAddExam = hubVm::addExam,
+                            onUpdateExamScore = hubVm::updateExamScore,
+                            onDeleteExam = hubVm::deleteExam,
+                            onSaveNote = hubVm::saveNote,
+                            onDeleteNote = hubVm::deleteNote,
+                            onSendDoubt = hubVm::sendDoubtMessage,
+                            onToggleDoubtSolved = hubVm::toggleDoubtSolved,
+                            onDeleteDoubt = hubVm::deleteDoubtMessage
                         )
                     }
                     composable(FocusXRoute.Statistics.route) {
