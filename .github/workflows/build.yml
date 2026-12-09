@@ -1,4 +1,4 @@
-name: Build APK
+name: Build FocusX APK
 
 on:
   push:
@@ -46,7 +46,65 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FocusX-debug-apk-${{ github.run_number }}
+          name: FocusX-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+  smoke-test:
+    name: Launch APK on emulator
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools emulator"
+
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: FocusX-debug-apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and launch FocusX
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r apk/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n com.focusx.app/.MainActivity
+            sleep 12
+            adb logcat -d -v threadtime > "$RUNNER_TEMP/logcat.txt" || true
+            adb shell pidof com.focusx.app || { echo "::error::FocusX crashed or closed right after launch."; exit 1; }
+
+      - name: Show startup logs
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/logcat.txt" ]; then
+            grep -nE "FATAL EXCEPTION|AndroidRuntime|ActivityManager: Process com\.focusx\.app|Displayed com\.focusx\.app" "$RUNNER_TEMP/logcat.txt" | head -n 200 || echo "No matching log lines"
+          else
+            echo "No logcat captured"
+          fi
+
+      - name: Upload logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusX-startup-logcat
+          path: ${{ runner.temp }}/logcat.txt
+          if-no-files-found: warn
+          retention-days: 7
