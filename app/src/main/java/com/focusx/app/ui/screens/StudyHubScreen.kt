@@ -55,7 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.focusx.app.data.local.entity.ChapterEntity
-import com.focusx.app.data.local.entity.DoubtMessageEntity
+import com.focusx.app.data.repository.LiveDoubtMessage
 import com.focusx.app.data.local.entity.ExamEntity
 import com.focusx.app.data.local.entity.NoteEntity
 import com.focusx.app.data.local.entity.SubjectEntity
@@ -85,9 +85,10 @@ fun StudyHubScreen(
     onDeleteExam: (ExamEntity) -> Unit,
     onSaveNote: (NoteEntity?, SubjectEntity?, String, String, String) -> Unit,
     onDeleteNote: (NoteEntity) -> Unit,
+    onSelectChatChannel: (String) -> Unit,
     onSendDoubt: (String, String, String) -> Unit,
-    onToggleDoubtSolved: (DoubtMessageEntity) -> Unit,
-    onDeleteDoubt: (DoubtMessageEntity) -> Unit
+    onToggleDoubtSolved: (LiveDoubtMessage) -> Unit,
+    onDeleteDoubt: (LiveDoubtMessage) -> Unit
 ) {
     val colors = FocusXThemeColors.current
     var activeSection by remember { mutableStateOf(HubSection.CHAPTERS) }
@@ -100,7 +101,7 @@ fun StudyHubScreen(
     var editingNote by remember { mutableStateOf<NoteEntity?>(null) }
     var showNoteEditor by remember { mutableStateOf(false) }
 
-    var chatChannel by remember { mutableStateOf("Mathematics") }
+    val chatChannel = state.selectedChannel
     var chatInput by remember { mutableStateOf("") }
 
     Column(
@@ -498,7 +499,7 @@ fun StudyHubScreen(
 
             HubSection.DOUBTS -> {
                 val channels = listOf("Mathematics", "Computer Science", "Physics", "General")
-                val channelMsgs = state.messages.filter { it.channel == chatChannel }
+                val channelMsgs = state.messages
 
                 Column(
                     modifier = Modifier
@@ -520,7 +521,7 @@ fun StudyHubScreen(
                                 border = BorderStroke(1.dp, if (sel) colors.coral else colors.cardBorder),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
-                                    .clickable { chatChannel = ch }
+                                    .clickable { onSelectChatChannel(ch) }
                             ) {
                                 Text(
                                     text = "#$ch",
@@ -541,7 +542,7 @@ fun StudyHubScreen(
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        items(channelMsgs, key = { it.id }) { msg ->
+                        items(channelMsgs, key = { it.docId }) { msg ->
                             FocusXCard(
                                 borderColor = if (msg.isSolved) colors.mint.copy(alpha = 0.4f) else colors.cardBorder
                             ) {

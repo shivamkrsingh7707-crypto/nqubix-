@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "11446708259",
+    "project_id": "focusx-24ead",
+    "storage_bucket": "focusx-24ead.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:11446708259:android:7ebc0d929066c29c20a996",
+        "android_client_info": {
+          "package_name": "com.focusx.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDeod_aMYwPM0ySGFRNaqekkYYcqflQ75Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

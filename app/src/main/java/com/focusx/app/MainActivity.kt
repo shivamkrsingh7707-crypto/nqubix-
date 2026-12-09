@@ -181,6 +181,7 @@ private fun FocusXAppShell(
                             onDeleteExam = hubVm::deleteExam,
                             onSaveNote = hubVm::saveNote,
                             onDeleteNote = hubVm::deleteNote,
+                            onSelectChatChannel = hubVm::selectChatChannel,
                             onSendDoubt = hubVm::sendDoubtMessage,
                             onToggleDoubtSolved = hubVm::toggleDoubtSolved,
                             onDeleteDoubt = hubVm::deleteDoubtMessage

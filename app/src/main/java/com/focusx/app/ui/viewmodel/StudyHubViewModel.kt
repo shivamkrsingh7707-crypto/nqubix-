@@ -3,15 +3,19 @@ package com.focusx.app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.focusx.app.data.local.entity.ChapterEntity
-import com.focusx.app.data.local.entity.DoubtMessageEntity
 import com.focusx.app.data.local.entity.ExamEntity
 import com.focusx.app.data.local.entity.NoteEntity
 import com.focusx.app.data.local.entity.SubjectEntity
 import com.focusx.app.data.model.ChapterStage
+import com.focusx.app.data.repository.FirebaseDoubtRepository
 import com.focusx.app.data.repository.FocusXRepository
+import com.focusx.app.data.repository.LiveDoubtMessage
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -20,13 +24,22 @@ data class StudyHubUiState(
     val chapters: List<ChapterEntity> = emptyList(),
     val exams: List<ExamEntity> = emptyList(),
     val notes: List<NoteEntity> = emptyList(),
-    val messages: List<DoubtMessageEntity> = emptyList(),
+    val messages: List<LiveDoubtMessage> = emptyList(),
+    val selectedChannel: String = "Mathematics",
     val userName: String = "Scholar"
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class StudyHubViewModel(
     private val repository: FocusXRepository
 ) : ViewModel() {
+
+    private val doubtRepo = FirebaseDoubtRepository()
+    private val selectedChannel = MutableStateFlow("Mathematics")
+
+    private val liveMessagesFlow = selectedChannel.flatMapLatest { channel ->
+        doubtRepo.observeChannelMessages(channel)
+    }
 
     val uiState: StateFlow<StudyHubUiState> = combine(
         combine(
@@ -36,23 +49,38 @@ class StudyHubViewModel(
         ) { subjects, chapters, exams -> Triple(subjects, chapters, exams) },
         combine(
             repository.allNotes,
-            repository.allDoubtMessages,
+            liveMessagesFlow,
+            selectedChannel,
             repository.userPreferences
-        ) { notes, messages, prefs -> Triple(notes, messages, prefs.userName) }
-    ) { (subjects, chapters, exams), (notes, messages, userName) ->
+        ) { notes, messages, channel, prefs ->
+            StudyHubExtras(notes, messages, channel, prefs.userName)
+        }
+    ) { (subjects, chapters, exams), extras ->
         StudyHubUiState(
             subjects = subjects,
             chapters = chapters,
             exams = exams,
-            notes = notes,
-            messages = messages,
-            userName = userName
+            notes = extras.notes,
+            messages = extras.messages,
+            selectedChannel = extras.channel,
+            userName = extras.userName
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = StudyHubUiState()
     )
+
+    private data class StudyHubExtras(
+        val notes: List<NoteEntity>,
+        val messages: List<LiveDoubtMessage>,
+        val channel: String,
+        val userName: String
+    )
+
+    fun selectChatChannel(channel: String) {
+        selectedChannel.value = channel
+    }
 
     fun addChapter(subjectId: Long, title: String, highPriority: Boolean) {
         if (title.isBlank()) return
@@ -74,17 +102,6 @@ class StudyHubViewModel(
             repository.updateChapter(
                 chapter.copy(
                     stage = current.next().name,
-                    updatedAt = System.currentTimeMillis()
-                )
-            )
-        }
-    }
-
-    fun setChapterStage(chapter: ChapterEntity, stage: ChapterStage) {
-        viewModelScope.launch {
-            repository.updateChapter(
-                chapter.copy(
-                    stage = stage.name,
                     updatedAt = System.currentTimeMillis()
                 )
             )
@@ -146,25 +163,19 @@ class StudyHubViewModel(
     fun sendDoubtMessage(channel: String, authorName: String, text: String) {
         if (text.isBlank()) return
         viewModelScope.launch {
-            repository.insertDoubtMessage(
-                DoubtMessageEntity(
-                    channel = channel,
-                    authorName = authorName,
-                    isMe = true,
-                    message = text.trim(),
-                    isSolved = false
-                )
-            )
+            doubtRepo.sendMessage(channel, authorName, text)
         }
     }
 
-    fun toggleDoubtSolved(msg: DoubtMessageEntity) {
+    fun toggleDoubtSolved(msg: LiveDoubtMessage) {
         viewModelScope.launch {
-            repository.updateDoubtMessage(msg.copy(isSolved = !msg.isSolved))
+            doubtRepo.toggleSolved(msg.channel, msg.docId, msg.isSolved)
         }
     }
 
-    fun deleteDoubtMessage(msg: DoubtMessageEntity) {
-        viewModelScope.launch { repository.deleteDoubtMessage(msg) }
+    fun deleteDoubtMessage(msg: LiveDoubtMessage) {
+        viewModelScope.launch {
+            doubtRepo.deleteMessage(msg.channel, msg.docId)
+        }
     }
 }
