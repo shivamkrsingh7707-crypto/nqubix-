@@ -58,9 +58,14 @@ jobs:
             adb logcat -c
             adb shell am start -W -n com.focusx.app/.MainActivity
             sleep 12
-            echo "=== process state ==="
-            adb shell pidof com.focusx.app || echo "PROCESS NOT RUNNING"
             adb logcat -d -v threadtime > "$RUNNER_TEMP/logcat.txt" || true
+            echo "=== process state ==="
+            if adb shell pidof com.focusx.app > /dev/null 2>&1; then
+              echo "FocusX is still running after launch."
+            else
+              echo "::error::FocusX crashed or was closed right after launch."
+              exit 1
+            fi
 
       - name: Show startup errors
         if: always()

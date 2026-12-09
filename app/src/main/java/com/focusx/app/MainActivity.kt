@@ -257,7 +257,7 @@ private fun FocusXBottomBar(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FocusXRoute.bottomTabs.forEach { tab ->
+                FocusXRoute.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
                     Column(
                         modifier = Modifier
